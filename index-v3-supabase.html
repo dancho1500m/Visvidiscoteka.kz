@@ -1,0 +1,848 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Дискотека в Военном институте — VIP Приглашение</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Montserrat:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-dark: #030712;
+    --bg-navy: #0a1930;
+    --card-bg: rgba(11, 23, 48, 0.78);
+    --gold-light: #fff0a6;
+    --gold-main: #f5b935;
+    --gold-dark: #c98612;
+    --blue-glow: #1a66ff;
+    --cyan-glow: #00d2ff;
+    --text-main: #ffffff;
+    --text-muted: #9eb5d9;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: 'Montserrat', sans-serif;
+    background-color: var(--bg-dark);
+    background-image: 
+      radial-gradient(circle at 15% 10%, rgba(26, 102, 255, 0.28) 0%, transparent 45%),
+      radial-gradient(circle at 85% 15%, rgba(245, 185, 53, 0.14) 0%, transparent 45%),
+      radial-gradient(circle at 50% 90%, rgba(26, 102, 255, 0.2) 0%, transparent 55%),
+      linear-gradient(180deg, #061024 0%, #02050c 100%);
+    color: var(--text-main);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+  }
+
+  /* Анимированные световые лучи на фоне */
+  .bg-beams {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background: 
+      conic-gradient(from 140deg at 20% -10%, transparent 0deg, rgba(26, 102, 255, 0.08) 25deg, transparent 50deg),
+      conic-gradient(from 200deg at 80% -10%, transparent 0deg, rgba(245, 185, 53, 0.07) 25deg, transparent 50deg);
+  }
+
+  .gold-text {
+    background: linear-gradient(180deg, #fff6c2 0%, #f5b935 52%, #c98612 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 4px 18px rgba(245, 185, 53, 0.3));
+  }
+
+  .script-font {
+    font-family: 'Caveat', cursive;
+    color: var(--gold-light);
+    text-shadow: 0 2px 12px rgba(245, 185, 53, 0.45);
+  }
+
+  header {
+    background: rgba(4, 10, 22, 0.85);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(245, 185, 53, 0.25);
+    padding: 14px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 900;
+    font-size: 15px;
+    letter-spacing: 0.8px;
+    color: var(--gold-main);
+    text-transform: uppercase;
+  }
+
+  .brand-star {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: rgba(245, 185, 53, 0.15);
+    border: 1px solid var(--gold-main);
+    font-size: 13px;
+  }
+
+  nav { display: flex; gap: 10px; }
+
+  button {
+    font-family: 'Montserrat', sans-serif;
+    border: 0;
+    border-radius: 10px;
+    padding: 11px 20px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  button:disabled { opacity: 0.6; cursor: not-allowed; transform: none !important; }
+
+  .btn-gold {
+    background: linear-gradient(135deg, #ffe780 0%, #f5b935 50%, #d48c11 100%);
+    color: #071021;
+    box-shadow: 0 4px 18px rgba(245, 185, 53, 0.35);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+  }
+
+  .btn-gold:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(245, 185, 53, 0.55);
+  }
+
+  .btn-nav {
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-main);
+    border: 1px solid rgba(245, 185, 53, 0.3);
+  }
+
+  .btn-nav:hover {
+    background: rgba(245, 185, 53, 0.15);
+    border-color: var(--gold-main);
+  }
+
+  main {
+    max-width: 920px;
+    width: 100%;
+    margin: 28px auto;
+    padding: 0 16px;
+    flex: 1;
+    position: relative;
+    z-index: 1;
+  }
+
+  .page { display: none; animation: fadeIn 0.4s ease; }
+  .page.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card, .hero {
+    background: var(--card-bg);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(245, 185, 53, 0.3);
+    padding: 34px 26px;
+    border-radius: 22px;
+    margin-bottom: 24px;
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  .hero {
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    background: 
+      radial-gradient(circle at 50% 18%, rgba(26, 102, 255, 0.38) 0%, transparent 62%),
+      radial-gradient(circle at 50% 85%, rgba(245, 185, 53, 0.12) 0%, transparent 55%),
+      linear-gradient(180deg, rgba(12, 28, 58, 0.94) 0%, rgba(5, 12, 26, 0.98) 100%);
+  }
+
+  /* Декоративные уголки афиши */
+  .hero::before, .hero::after {
+    content: "";
+    position: absolute;
+    width: 60px;
+    height: 60px;
+    border: 2px solid rgba(245, 185, 53, 0.35);
+    pointer-events: none;
+  }
+  .hero::before { top: 16px; left: 16px; border-right: 0; border-bottom: 0; border-top-left-radius: 12px; }
+  .hero::after { bottom: 16px; right: 16px; border-left: 0; border-top: 0; border-bottom-right-radius: 12px; }
+
+  .wings-emblem {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 22px;
+    color: var(--gold-main);
+    margin-bottom: 10px;
+  }
+
+  .wing-line {
+    width: 48px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold-main));
+  }
+  .wing-line.right {
+    background: linear-gradient(90deg, var(--gold-main), transparent);
+  }
+
+  .institute-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.6px;
+    color: var(--gold-light);
+    text-transform: uppercase;
+    line-height: 1.5;
+    max-width: 580px;
+    margin: 0 auto 16px;
+    opacity: 0.95;
+  }
+
+  .hero h1 {
+    font-size: clamp(38px, 7.5vw, 68px);
+    font-weight: 900;
+    margin: 0;
+    line-height: 0.98;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+
+  .hero-subtitle {
+    font-size: clamp(30px, 5.5vw, 44px);
+    margin: -2px 0 18px;
+  }
+
+  .slogans {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin: 16px 0 22px;
+    font-size: 23px;
+  }
+
+  .slogan-pill {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(245, 185, 53, 0.2);
+    padding: 6px 16px;
+    border-radius: 30px;
+  }
+
+  .event-datetime {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    flex-wrap: wrap;
+    background: rgba(3, 8, 18, 0.78);
+    border: 1px solid rgba(245, 185, 53, 0.5);
+    border-radius: 16px;
+    padding: 14px 28px;
+    margin: 8px 0 20px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+  }
+
+  .dt-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 900;
+    font-size: 20px;
+    color: var(--gold-main);
+  }
+
+  .dt-divider {
+    width: 2px;
+    height: 28px;
+    background: linear-gradient(180deg, transparent, var(--gold-main), transparent);
+  }
+
+  .address-banner {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(26, 102, 255, 0.14);
+    border: 1px solid rgba(26, 102, 255, 0.45);
+    color: #dbeafe;
+    padding: 8px 18px;
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 24px;
+  }
+
+  /* Вместо QR-кода: стильный интерактивный VIP-пропуск + обратный отсчёт + эквалайзер */
+  .vip-showcase {
+    max-width: 540px;
+    margin: 0 auto 26px;
+    background: linear-gradient(145deg, rgba(16, 36, 74, 0.9) 0%, rgba(6, 14, 30, 0.95) 100%);
+    border: 1px solid rgba(245, 185, 53, 0.55);
+    border-radius: 18px;
+    padding: 20px;
+    position: relative;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), 0 0 25px rgba(245, 185, 53, 0.12);
+  }
+
+  .vip-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px dashed rgba(245, 185, 53, 0.35);
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--gold-light);
+  }
+
+  .equalizer {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 16px;
+  }
+
+  .eq-bar {
+    width: 3px;
+    background: var(--gold-main);
+    border-radius: 2px;
+    animation: eqPulse 0.9s infinite ease-in-out alternate;
+  }
+  .eq-bar:nth-child(1) { height: 6px; animation-delay: 0.1s; }
+  .eq-bar:nth-child(2) { height: 14px; animation-delay: 0.3s; }
+  .eq-bar:nth-child(3) { height: 10px; animation-delay: 0.5s; }
+  .eq-bar:nth-child(4) { height: 16px; animation-delay: 0.2s; }
+  .eq-bar:nth-child(5) { height: 8px; animation-delay: 0.4s; }
+
+  @keyframes eqPulse {
+    from { height: 4px; opacity: 0.6; }
+    to { height: 16px; opacity: 1; }
+  }
+
+  .countdown-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin: 10px 0 4px;
+  }
+
+  .cd-box {
+    background: rgba(3, 8, 18, 0.8);
+    border: 1px solid rgba(245, 185, 53, 0.28);
+    border-radius: 12px;
+    padding: 10px 6px;
+  }
+
+  .cd-num {
+    display: block;
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--gold-main);
+    line-height: 1.1;
+  }
+
+  .cd-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    letter-spacing: 0.5px;
+    margin-top: 4px;
+    display: block;
+  }
+
+  .features-box {
+    border: 1px solid rgba(245, 185, 53, 0.35);
+    background: rgba(245, 185, 53, 0.04);
+    border-radius: 14px;
+    padding: 16px;
+    margin: 0 auto 26px;
+    max-width: 680px;
+  }
+
+  .features-badge {
+    display: inline-block;
+    background: var(--gold-main);
+    color: #060e1e;
+    font-weight: 800;
+    font-size: 11px;
+    padding: 4px 16px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 14px;
+  }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 12px;
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--gold-light);
+  }
+
+  .feature-item {
+    background: rgba(4, 10, 22, 0.55);
+    border: 1px solid rgba(245, 185, 53, 0.18);
+    padding: 10px;
+    border-radius: 10px;
+  }
+
+  .cta-hero-btn {
+    padding: 16px 38px;
+    font-size: 16px;
+    border-radius: 12px;
+    letter-spacing: 1px;
+    animation: pulseGlow 2.4s infinite;
+  }
+
+  @keyframes pulseGlow {
+    0%, 100% { box-shadow: 0 4px 20px rgba(245, 185, 53, 0.4); }
+    50% { box-shadow: 0 6px 32px rgba(245, 185, 53, 0.75); }
+  }
+
+  form { max-width: 480px; margin: auto; }
+
+  label {
+    display: block;
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--gold-light);
+    margin: 16px 0 6px;
+  }
+
+  input[type="text"] {
+    width: 100%;
+    padding: 14px 16px;
+    background: rgba(4, 10, 22, 0.85);
+    border: 1px solid rgba(245, 185, 53, 0.4);
+    border-radius: 10px;
+    font-size: 16px;
+    color: #ffffff;
+    font-family: 'Montserrat', sans-serif;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  input:focus {
+    outline: none;
+    border-color: var(--gold-main);
+    box-shadow: 0 0 14px rgba(245, 185, 53, 0.3);
+  }
+
+  .wide { width: 100%; margin-top: 22px; padding: 15px; font-size: 15px; }
+
+  .msg { text-align: center; margin-top: 16px; font-weight: 600; font-size: 14px; }
+  .err { color: #f87171; }
+
+  .success-box {
+    margin-top: 10px;
+    padding: 26px 20px;
+    border-radius: 16px;
+    background: linear-gradient(180deg, rgba(245, 185, 53, 0.12) 0%, rgba(10, 25, 48, 0.8) 100%);
+    border: 1px solid rgba(245, 185, 53, 0.55);
+    text-align: center;
+    animation: fadeIn 0.35s ease;
+  }
+
+  .success-box h3 {
+    margin: 0 0 10px;
+    color: #4ade80;
+    font-size: 21px;
+  }
+
+  .success-box p {
+    margin: 8px 0;
+    color: var(--text-main);
+    font-size: 15px;
+    line-height: 1.55;
+  }
+
+  .invite-highlight {
+    margin-top: 16px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: rgba(3, 8, 18, 0.85);
+    border: 1px dashed rgba(245, 185, 53, 0.65);
+    color: var(--gold-light);
+    font-weight: 700;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .consent {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--text-muted);
+    margin-top: 16px;
+    cursor: pointer;
+  }
+
+  .consent input {
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    accent-color: var(--gold-main);
+  }
+
+  footer {
+    text-align: center;
+    padding: 24px 16px;
+    border-top: 1px solid rgba(245, 185, 53, 0.22);
+    background: rgba(3, 7, 16, 0.92);
+    font-size: 13px;
+    color: var(--text-muted);
+    position: relative;
+    z-index: 1;
+  }
+
+  .insta-title {
+    font-weight: 600;
+    color: var(--gold-light);
+    margin-bottom: 12px;
+    letter-spacing: 0.4px;
+  }
+
+  .insta-links {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .insta-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #ffffff;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, rgba(245, 133, 41, 0.16), rgba(221, 42, 123, 0.16), rgba(129, 52, 175, 0.16));
+    border: 1px solid rgba(221, 42, 123, 0.45);
+    transition: all 0.25s ease;
+  }
+
+  .insta-btn:hover {
+    transform: translateY(-2px);
+    border-color: #f5b935;
+    background: linear-gradient(135deg, rgba(245, 133, 41, 0.28), rgba(221, 42, 123, 0.28), rgba(129, 52, 175, 0.28));
+    box-shadow: 0 6px 18px rgba(221, 42, 123, 0.25);
+  }
+
+  .insta-icon {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+  }
+
+  @media (max-width: 600px) {
+    .dt-divider { display: none; }
+    .event-datetime { flex-direction: column; gap: 10px; }
+    .countdown-grid { gap: 6px; }
+    .cd-num { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-beams"></div>
+
+<header>
+  <div class="brand">
+    <span class="brand-star">★</span>
+    <span>ВИСВО • Дискотека</span>
+  </div>
+  <nav>
+    <button class="btn-nav" onclick="show('home')">Афиша</button>
+    <button class="btn-gold" onclick="show('register')">Регистрация</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ГЛАВНАЯ / АФИША -->
+  <section id="home" class="page active">
+    <div class="hero">
+      <div class="wings-emblem">
+        <span class="wing-line"></span>
+        <span>★</span>
+        <span class="wing-line right"></span>
+      </div>
+      <div class="institute-title">
+        Военный институт Сил воздушной обороны<br>
+        имени дважды Героя Советского Союза Талгата Жакыпбекулы Бигельдинова
+      </div>
+
+      <h1 class="gold-text">ДИСКОТЕКА</h1>
+      <div class="hero-subtitle script-font">в Военном институте!</div>
+
+      <div class="slogans">
+        <div class="slogan-pill script-font">«Вместо строевого шага — танцевальный ритм!»</div>
+        <div class="slogan-pill script-font">«Вместо команд — любимая музыка!»</div>
+      </div>
+
+      <div class="event-datetime">
+        <div class="dt-item">📅 5 ДЕКАБРЯ</div>
+        <div class="dt-divider"></div>
+        <div class="dt-item">🕔 17:00</div>
+      </div>
+      <br>
+      <div class="address-banner">
+        📍 проспект Алии Молдагуловой, 39А
+      </div>
+
+      <!-- КРАСИВЫЙ БЛОК ВМЕСТО QR-КОДА: VIP-БИЛЕТ + ТАЙМЕР -->
+      <div class="vip-showcase">
+        <div class="vip-top">
+          <span>✈ BOARDING PASS • ВХОД ПО СПИСКУ</span>
+          <div class="equalizer" title="Music On">
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+          </div>
+        </div>
+        <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px;">
+          До начала вечера осталось:
+        </div>
+        <div class="countdown-grid">
+          <div class="cd-box"><span class="cd-num" id="cdDays">00</span><span class="cd-label">Дней</span></div>
+          <div class="cd-box"><span class="cd-num" id="cdHours">00</span><span class="cd-label">Часов</span></div>
+          <div class="cd-box"><span class="cd-num" id="cdMins">00</span><span class="cd-label">Минут</span></div>
+          <div class="cd-box"><span class="cd-num" id="cdSecs">00</span><span class="cd-label">Секунд</span></div>
+        </div>
+      </div>
+
+      <div class="features-box">
+        <div class="features-badge">Вас ждут:</div>
+        <div class="features-grid">
+          <div class="feature-item">🎵 Зажигательная музыка</div>
+          <div class="feature-item">★ Отличная атмосфера</div>
+          <div class="feature-item">🔥 Яркие впечатления</div>
+        </div>
+      </div>
+
+      <button class="btn-gold cta-hero-btn" onclick="show('register')">
+        ★ Записаться на дискотеку
+      </button>
+    </div>
+
+    <div class="card">
+      <h3 style="color: var(--gold-main); margin-top: 0;">Отставить скуку! Разрешается только танцевать!</h3>
+      <p style="color: var(--text-muted); font-size: 14px; line-height: 1.7; margin-bottom: 0;">
+        1. Нажмите кнопку <strong>«Записаться на дискотеку»</strong>.<br>
+        2. Укажите свои <strong>ФИО</strong> и <strong>ИИН</strong> для оформления пропуска.<br>
+        3. Ждём каждого <strong>5 декабря в 17:00</strong> по адресу: <strong>проспект Алии Молдагуловой, 39А</strong>!
+      </p>
+    </div>
+  </section>
+
+  <!-- ФОРМА РЕГИСТРАЦИИ -->
+  <section id="register" class="page">
+    <div class="card">
+      <h2 class="gold-text" style="text-align:center; margin-top:0; text-transform: uppercase;">Регистрация гостя</h2>
+      <p style="text-align:center; color: var(--text-muted); font-size: 13px; margin-bottom: 20px;">
+        5 декабря в 17:00 • проспект Алии Молдагуловой, 39А • ВИСВО
+      </p>
+
+      <form id="regForm">
+        <label for="fullName">ФИО полностью</label>
+        <input type="text" id="fullName" placeholder="Например: Иванов Иван Иванович" maxlength="120" required>
+
+        <label for="iin">ИИН (12 цифр)</label>
+        <input type="text" id="iin" inputmode="numeric" placeholder="000000000000" maxlength="12" pattern="[0-9]{12}" required>
+
+        <label class="consent">
+          <input type="checkbox" id="consent" required>
+          <span>Согласен(на) на обработку персональных данных для оформления пропуска на мероприятие.</span>
+        </label>
+
+        <button class="btn-gold wide" id="regBtn">Подтвердить участие</button>
+        <div id="regMsg" class="msg"></div>
+      </form>
+
+      <div id="successCard" class="success-box" style="display: none;">
+        <h3>★ Спасибо за регистрацию!</h3>
+        <p id="guestGreeting"></p>
+        <p>Мы будем рады видеть вас на дискотеке в Военном институте!</p>
+        <div class="invite-highlight">
+          📅 Дата: 5 декабря в 17:00<br>
+          📍 Адрес: проспект Алии Молдагуловой, 39А
+        </div>
+        <button class="btn-nav" style="margin-top: 18px;" onclick="resetRegistrationView()">
+          Зарегистрировать ещё одного гостя
+        </button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="insta-title">По всем вопросам обращаться в Instagram:</div>
+  <div class="insta-links">
+    <a class="insta-btn" href="https://instagram.com/ibatulla.04" target="_blank" rel="noopener">
+      <svg class="insta-icon" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+      <span>@ibatulla.04</span>
+    </a>
+    <a class="insta-btn" href="https://instagram.com/baurzhanov1ch_04" target="_blank" rel="noopener">
+      <svg class="insta-icon" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+      <span>@baurzhanovich_04</span>
+    </a>
+    <a class="insta-btn" href="https://instagram.com/abilakhatovv" target="_blank" rel="noopener">
+      <svg class="insta-icon" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+      <span>@abilakhatovv</span>
+    </a>
+  </div>
+</footer>
+
+<script>
+  // УКАЖИТЕ URL развернутой Supabase Edge Function (одинаковый в обоих HTML-файлах).
+  const API_URL = "ВСТАВЬТЕ_URL_SUPABASE_EDGE_FUNCTION";
+
+  function show(id) {
+    document.querySelectorAll('.page').forEach(x => x.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (id === 'register') {
+      document.getElementById('regMsg').textContent = '';
+      document.getElementById('regMsg').className = 'msg';
+    }
+  }
+
+  // Обратный отсчёт до 5 декабря 17:00
+  function updateCountdown() {
+    const now = new Date();
+    let year = now.getFullYear();
+    let target = new Date(year, 11, 5, 17, 0, 0);
+    if (now > target) target = new Date(year + 1, 11, 5, 17, 0, 0);
+    const diff = Math.max(0, target - now);
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+    const mins = Math.floor((diff / 1000 / 60) % 60);
+    const secs = Math.floor((diff / 1000) % 60);
+    document.getElementById('cdDays').textContent = String(days).padStart(2, '0');
+    document.getElementById('cdHours').textContent = String(hours).padStart(2, '0');
+    document.getElementById('cdMins').textContent = String(mins).padStart(2, '0');
+    document.getElementById('cdSecs').textContent = String(secs).padStart(2, '0');
+  }
+  setInterval(updateCountdown, 1000);
+  updateCountdown();
+
+  function isValidIIN(iin) {
+    if (!/^\d{12}$/.test(iin)) return false;
+    const digits = iin.split('').map(Number);
+    const w1 = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+    const w2 = [3, 4, 5, 6, 7, 8, 9, 10, 11, 1, 2];
+    let sum = 0;
+    for (let i = 0; i < 11; i++) sum += digits[i] * w1[i];
+    let check = sum % 11;
+    if (check === 10) {
+      sum = 0;
+      for (let i = 0; i < 11; i++) sum += digits[i] * w2[i];
+      check = sum % 11;
+    }
+    return check === digits[11];
+  }
+
+  function resetRegistrationView() {
+    document.getElementById('successCard').style.display = 'none';
+    document.getElementById('regForm').style.display = 'block';
+    document.getElementById('regForm').reset();
+    document.getElementById('regMsg').textContent = '';
+  }
+
+  document.getElementById('regForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const fullName = document.getElementById('fullName').value.trim();
+    const iin = document.getElementById('iin').value.trim();
+    const msg = document.getElementById('regMsg');
+    const btn = document.getElementById('regBtn');
+
+    if (!fullName) {
+      msg.textContent = 'Введите ФИО.';
+      msg.className = 'msg err';
+      return;
+    }
+    if (!/^\d{12}$/.test(iin)) {
+      msg.textContent = 'Ошибка: ИИН должен состоять ровно из 12 цифр.';
+      msg.className = 'msg err';
+      return;
+    }
+    if (!isValidIIN(iin)) {
+      msg.textContent = 'Ошибка: введён некорректный ИИН (проверьте цифры).';
+      msg.className = 'msg err';
+      return;
+    }
+    if (!API_URL.startsWith('https://')) {
+      msg.textContent = 'Сервис регистрации ещё не настроен. Попробуйте позже.';
+      msg.className = 'msg err';
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Оформление пропуска...';
+    msg.textContent = '';
+
+    try {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'register', fullName, iin })
+      });
+      const result = await res.json();
+      if (!res.ok && result.status !== 'duplicate') throw new Error(result.message || 'Ошибка сервера');
+
+      if (result.status === 'duplicate') {
+        msg.textContent = 'Этот ИИН уже зарегистрирован в списке!';
+        msg.className = 'msg err';
+      } else if (result.status === 'ok') {
+        document.getElementById('guestGreeting').textContent = `${fullName}, ваша заявка принята!`;
+        document.getElementById('regForm').style.display = 'none';
+        document.getElementById('successCard').style.display = 'block';
+      } else {
+        throw new Error(result.message || 'Не удалось сохранить регистрацию');
+      }
+    } catch (err) {
+      console.error(err);
+      msg.textContent = 'Не удалось отправить заявку. Проверьте интернет и попробуйте снова.';
+      msg.className = 'msg err';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Подтвердить участие';
+    }
+  });
+
+  if (new URLSearchParams(location.search).get('page') === 'register') show('register');
+</script>
+</body>
+</html>

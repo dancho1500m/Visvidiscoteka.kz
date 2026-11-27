@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ВИСВО — Командный центр организаторов</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Montserrat:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-dark: #030712;
+    --panel-bg: rgba(11, 23, 48, 0.85);
+    --gold-light: #fff0a6;
+    --gold-main: #f5b935;
+    --cyan: #38bdf8;
+    --green: #4ade80;
+    --red: #f87171;
+    --text-main: #ffffff;
+    --text-muted: #94a3b8;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: 'Montserrat', sans-serif;
+    background-color: var(--bg-dark);
+    background-image: 
+      radial-gradient(circle at 10% 15%, rgba(26, 102, 255, 0.22) 0%, transparent 45%),
+      radial-gradient(circle at 90% 85%, rgba(245, 185, 53, 0.14) 0%, transparent 45%),
+      linear-gradient(180deg, #061024 0%, #02050c 100%);
+    color: var(--text-main);
+    min-height: 100vh;
+    padding: 24px 16px;
+  }
+
+  .wrap { max-width: 1040px; margin: 0 auto; }
+
+  .gold-text {
+    background: linear-gradient(180deg, #fff6c2 0%, #f5b935 52%, #c98612 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .card {
+    background: var(--panel-bg);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(245, 185, 53, 0.28);
+    padding: 28px;
+    border-radius: 20px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+
+  /* Экран входа */
+  .login-card {
+    max-width: 440px;
+    margin: 60px auto;
+    text-align: center;
+  }
+
+  .shield-icon {
+    width: 58px;
+    height: 58px;
+    margin: 0 auto 14px;
+    border-radius: 16px;
+    background: rgba(245, 185, 53, 0.12);
+    border: 1px solid rgba(245, 185, 53, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    color: var(--gold-main);
+    box-shadow: 0 0 24px rgba(245, 185, 53, 0.2);
+  }
+
+  label {
+    display: block;
+    text-align: left;
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--gold-light);
+    margin: 18px 0 8px;
+  }
+
+  input[type="password"], input[type="search"] {
+    width: 100%;
+    padding: 13px 16px;
+    background: rgba(4, 10, 22, 0.85);
+    border: 1px solid rgba(245, 185, 53, 0.38);
+    border-radius: 10px;
+    font-size: 15px;
+    color: #ffffff;
+    font-family: 'Montserrat', sans-serif;
+    transition: all 0.2s ease;
+  }
+
+  input:focus {
+    outline: none;
+    border-color: var(--gold-main);
+    box-shadow: 0 0 14px rgba(245, 185, 53, 0.28);
+  }
+
+  button {
+    font-family: 'Montserrat', sans-serif;
+    border: 0;
+    border-radius: 10px;
+    padding: 11px 18px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  .btn-gold {
+    background: linear-gradient(135deg, #ffe780 0%, #f5b935 50%, #d48c11 100%);
+    color: #071021;
+    text-transform: uppercase;
+    box-shadow: 0 4px 16px rgba(245, 185, 53, 0.3);
+  }
+  .btn-gold:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 22px rgba(245, 185, 53, 0.5); }
+
+  .btn-nav {
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text-main);
+    border: 1px solid rgba(245, 185, 53, 0.3);
+  }
+  .btn-nav:hover:not(:disabled) { background: rgba(245, 185, 53, 0.16); border-color: var(--gold-main); }
+
+  .btn-danger {
+    background: rgba(239, 68, 68, 0.14);
+    color: #fca5a5;
+    border: 1px solid rgba(239, 68, 68, 0.45);
+  }
+  .btn-danger:hover:not(:disabled) { background: rgba(239, 68, 68, 0.28); }
+
+  .wide { width: 100%; margin-top: 20px; padding: 14px; font-size: 14px; }
+  .msg.err { text-align: center; margin-top: 14px; font-weight: 600; color: var(--red); font-size: 13px; }
+
+  /* Шапка консоли */
+  .console-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    border-bottom: 1px solid rgba(245, 185, 53, 0.2);
+    padding-bottom: 18px;
+    margin-bottom: 22px;
+  }
+
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    background: rgba(74, 222, 128, 0.12);
+    border: 1px solid rgba(74, 222, 128, 0.4);
+    color: var(--green);
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 10px var(--green);
+    animation: blink 1.5s infinite;
+  }
+
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+  /* Карточки статистики */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+
+  .stat-card {
+    background: rgba(4, 10, 22, 0.72);
+    border: 1px solid rgba(245, 185, 53, 0.25);
+    border-radius: 14px;
+    padding: 16px 18px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-card::after {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; width: 4px; height: 100%;
+    background: var(--gold-main);
+  }
+
+  .stat-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--text-muted);
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .stat-val {
+    font-size: 26px;
+    font-weight: 900;
+    color: var(--gold-main);
+  }
+
+  .stat-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  /* Панель инструментов */
+  .toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .search-box {
+    flex: 1;
+    min-width: 240px;
+    max-width: 380px;
+  }
+
+  .admin-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  /* Таблица */
+  .tablewrap {
+    overflow-x: auto;
+    border-radius: 14px;
+    border: 1px solid rgba(245, 185, 53, 0.25);
+    background: rgba(3, 8, 18, 0.65);
+  }
+
+  table { width: 100%; border-collapse: collapse; min-width: 620px; }
+
+  th, td {
+    padding: 13px 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    text-align: left;
+    font-size: 14px;
+  }
+
+  th {
+    background: rgba(245, 185, 53, 0.14);
+    color: var(--gold-light);
+    font-weight: 800;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+  }
+
+  tr:hover td { background: rgba(245, 185, 53, 0.05); }
+
+  .mono {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: #e2e8f0;
+    letter-spacing: 0.5px;
+  }
+
+  .copy-iin {
+    cursor: pointer;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    transition: all 0.15s;
+  }
+  .copy-iin:hover { border-color: var(--gold-main); color: var(--gold-light); }
+
+  .badge-num {
+    display: inline-block;
+    min-width: 28px;
+    text-align: center;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: rgba(245, 185, 53, 0.15);
+    color: var(--gold-main);
+    font-weight: 700;
+    font-size: 12px;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: rgba(15, 34, 68, 0.95);
+    border: 1px solid var(--gold-main);
+    color: var(--gold-light);
+    padding: 12px 20px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+    opacity: 0;
+    transform: translateY(12px);
+    pointer-events: none;
+    transition: all 0.25s ease;
+    z-index: 999;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  .note { font-size: 12px; color: var(--text-muted); line-height: 1.5; margin-top: 16px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- ВХОД -->
+  <div id="loginBox" class="card login-card">
+    <div class="shield-icon">★</div>
+    <h2 class="gold-text" style="margin: 0 0 6px; text-transform: uppercase; letter-spacing: 1px;">Командный центр</h2>
+    <p style="margin: 0 0 14px; font-size: 13px; color: var(--text-muted);">ВИСВО • Контроль списка гостей</p>
+    <form id="loginForm">
+      <label for="adminPass">Код доступа организатора</label>
+      <input type="password" id="adminPass" placeholder="Введите пароль" required>
+      <button class="btn-gold wide" id="loginBtn">Войти в консоль</button>
+      <div id="loginMsg" class="msg err"></div>
+    </form>
+  </div>
+
+  <!-- ПАНЕЛЬ УПРАВЛЕНИЯ -->
+  <div id="panelBox" class="card" style="display: none;">
+    <div class="console-header">
+      <div>
+        <h2 class="gold-text" style="margin: 0; text-transform: uppercase; letter-spacing: 0.8px;">Список гостей • ВИСВО</h2>
+        <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">
+          5 декабря, 17:00 • пр. Алии Молдагуловой, 39А
+        </div>
+      </div>
+      <div class="status-badge">
+        <span class="status-dot"></span>
+        <span id="modeLabel">СИНХРОНИЗАЦИЯ АКТИВНА</span>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-title">Всего гостей в списке</div>
+        <div class="stat-val" id="total">0</div>
+        <div class="stat-sub">Уникальных ИИН подтверждено</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-title">Зарегистрировано сегодня</div>
+        <div class="stat-val" id="todayCount" style="color: var(--cyan);">0</div>
+        <div class="stat-sub">Новых заявок за текущие сутки</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-title">Последняя регистрация</div>
+        <div class="stat-val" id="lastGuest" style="font-size: 15px; line-height: 1.3; margin-top: 4px;">—</div>
+        <div class="stat-sub" id="lastTime">Ожидание данных</div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="search-box">
+        <input type="search" id="searchInput" placeholder="🔍 Поиск по ФИО или ИИН..." oninput="renderTable()">
+      </div>
+      <div class="admin-actions">
+        <button class="btn-nav" id="refreshBtn" onclick="loadUsers()">↻ Обновить</button>
+        <button class="btn-gold" onclick="downloadCSV()">⬇ Скачать Excel (CSV)</button>
+        <button class="btn-danger" onclick="clearAll()">🗑 Очистить</button>
+        <button class="btn-nav" onclick="logout()">Выйти</button>
+      </div>
+    </div>
+
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 65px;">№</th>
+            <th>ФИО гостя</th>
+            <th>ИИН (нажмите, чтобы скопировать)</th>
+            <th>Дата и время</th>
+          </tr>
+        </thead>
+        <tbody id="users"></tbody>
+      </table>
+    </div>
+
+    <p class="note" id="modeNote">
+      Подсказка: кликните по ИИН любого гостя, чтобы скопировать его в буфер обмена.
+    </p>
+  </div>
+</div>
+
+<div id="toast" class="toast">Скопировано!</div>
+
+<script>
+  // Тот же URL Supabase Edge Function, что и в index-v3.html.
+  const API_URL = "ВСТАВЬТЕ_URL_SUPABASE_EDGE_FUNCTION";
+
+  let currentPass = "";
+  let cachedUsers = [];
+
+  function showToast(text) {
+    const t = document.getElementById('toast');
+    t.textContent = text;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  async function apiRequest(payload) {
+    if (!API_URL.startsWith('https://')) throw new Error('Не указан URL Supabase Edge Function');
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || data.status === 'error') {
+      throw new Error(data.message || 'Ошибка сервера');
+    }
+    return data;
+  }
+
+  document.getElementById('loginForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const p = document.getElementById('adminPass').value;
+    const btn = document.getElementById('loginBtn');
+    const msg = document.getElementById('loginMsg');
+    btn.disabled = true;
+    btn.textContent = 'Подключение к базе...';
+    msg.textContent = '';
+
+    try {
+      const data = await apiRequest({ action: 'list', pass: p });
+      if (data.status === 'ok') {
+        currentPass = p;
+        cachedUsers = data.users || [];
+        document.getElementById('modeLabel').textContent = 'SUPABASE · РУЧНАЯ СИНХРОНИЗАЦИЯ';
+        document.getElementById('loginBox').style.display = 'none';
+        document.getElementById('panelBox').style.display = 'block';
+        renderTable();
+      } else {
+        msg.textContent = 'Не удалось войти. Проверьте пароль.';
+      }
+    } catch (err) {
+      msg.textContent = err.message.includes('пароль') ? err.message : 'Ошибка подключения. Проверьте настройки Supabase и интернет.';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Войти в консоль';
+    }
+  });
+
+  async function loadUsers() {
+    const btn = document.getElementById('refreshBtn');
+    btn.disabled = true;
+    btn.textContent = '↻ Загрузка...';
+    try {
+      const data = await apiRequest({ action: 'list', pass: currentPass });
+      cachedUsers = data.users || [];
+      renderTable();
+      showToast('Данные синхронизированы');
+    } catch (err) {
+      showToast('Ошибка обновления: ' + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '↻ Обновить';
+    }
+  }
+
+  function updateStats() {
+    document.getElementById('total').textContent = cachedUsers.length;
+    const todayStr = new Date().toLocaleDateString('ru-RU');
+    const todayCount = cachedUsers.filter(u => String(u.date || '').includes(todayStr)).length;
+    document.getElementById('todayCount').textContent = todayCount;
+    if (cachedUsers.length > 0) {
+      const last = cachedUsers[cachedUsers.length - 1];
+      document.getElementById('lastGuest').textContent = last.fullName || '—';
+      document.getElementById('lastTime').textContent = last.date || '';
+    } else {
+      document.getElementById('lastGuest').textContent = '—';
+      document.getElementById('lastTime').textContent = 'Список пуст';
+    }
+  }
+
+  function renderTable() {
+    updateStats();
+    const query = document.getElementById('searchInput').value.trim().toLowerCase();
+    const body = document.getElementById('users');
+    body.replaceChildren();
+    const filtered = cachedUsers
+      .map((u, idx) => ({ ...u, num: idx + 1 }))
+      .filter(u => !query || String(u.fullName).toLowerCase().includes(query) || String(u.iin).includes(query));
+
+    if (!filtered.length) {
+      const tr = document.createElement('tr');
+      const td = document.createElement('td');
+      td.colSpan = 4;
+      td.style.textAlign = 'center';
+      td.style.padding = '28px';
+      td.style.color = '#94a3b8';
+      td.textContent = query ? 'По вашему запросу ничего не найдено' : 'Список зарегистрированных пока пуст';
+      tr.append(td);
+      body.append(tr);
+      return;
+    }
+
+    filtered.slice().reverse().forEach(u => {
+      const tr = document.createElement('tr');
+      const tdNum = document.createElement('td');
+      const badge = document.createElement('span');
+      badge.className = 'badge-num';
+      badge.textContent = u.num;
+      tdNum.append(badge);
+
+      const tdName = document.createElement('td');
+      tdName.style.fontWeight = '600';
+      tdName.textContent = u.fullName || '';
+
+      const tdIin = document.createElement('td');
+      const iinSpan = document.createElement('span');
+      iinSpan.className = 'mono copy-iin';
+      iinSpan.textContent = u.iin || '';
+      iinSpan.title = 'Нажмите, чтобы скопировать ИИН';
+      iinSpan.onclick = () => {
+        navigator.clipboard?.writeText(String(u.iin || ''));
+        showToast(`ИИН ${u.iin} скопирован`);
+      };
+      tdIin.append(iinSpan);
+
+      const tdDate = document.createElement('td');
+      tdDate.style.color = '#94a3b8';
+      tdDate.style.fontSize = '13px';
+      tdDate.textContent = u.date || '';
+      tr.append(tdNum, tdName, tdIin, tdDate);
+      body.append(tr);
+    });
+  }
+
+  function downloadCSV() {
+    const rows = [['№', 'ФИО', 'ИИН', 'Дата регистрации'], ...cachedUsers.map((u, i) => [i + 1, u.fullName, u.iin, u.date])];
+    const csv = '\ufeff' + rows.map(r => r.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(';')).join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'spisok_diskoteka_visvo.csv';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  async function clearAll() {
+    if (!confirm('Вы уверены, что хотите удалить весь список регистраций?')) return;
+    try {
+      await apiRequest({ action: 'clear', pass: currentPass });
+      cachedUsers = [];
+      renderTable();
+      showToast('База очищена');
+    } catch (err) {
+      showToast('Не удалось очистить базу: ' + err.message);
+    }
+  }
+
+  function logout() {
+    currentPass = "";
+    cachedUsers = [];
+    document.getElementById('adminPass').value = '';
+    document.getElementById('panelBox').style.display = 'none';
+    document.getElementById('loginBox').style.display = 'block';
+  }
+</script>
+</body>
+</html>
