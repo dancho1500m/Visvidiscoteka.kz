@@ -1,2 +1,0 @@
-# Visvidiscoteka.kz
-By Mukhamediyar
